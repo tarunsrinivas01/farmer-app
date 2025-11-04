@@ -98,7 +98,7 @@ You are an expert agricultural advisor. Use the attached image and audio to:
 2) Give a probable diagnosis and confidence: low/medium/high.
 3) Provide 3 immediate steps, required materials, and a 7-day follow-up checklist.
 4) If image/audio are unclear, request specific follow-up photos or short voice checks.
-Respond in JSON with keys:
+Respond in parse json object:
 { "diagnosis": "...", "confidence": "...", "immediate_steps": [...], "materials": [...], "followup": [...], "safety": "...", "notes": "..." }
 Keep answers short, actionable, and field-friendly.
 `.trim();
@@ -148,7 +148,7 @@ Keep answers short, actionable, and field-friendly.
       } else if (typeof response === "string") {
         textOutput = response;
       } else if (response?.text) {
-        textOutput = response.text;
+        textOutput = response.text.replace(/```json|```/g, '');
       } else if (Array.isArray(response?.outputs) && response.outputs.length > 0) {
         textOutput = response.outputs
           .map((o) => {
@@ -182,7 +182,7 @@ Keep answers short, actionable, and field-friendly.
       res.json({
         farmerName,
         imageUrl,
-        rawModelOutput: textOutput,
+        rawModelOutput: JSON.parse(textOutput),
         structuredOutput: structured,
       });
     } catch (err) {
